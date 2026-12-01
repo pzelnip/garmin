@@ -66,36 +66,41 @@
           "status": "future"
         },
         {
-          "date": "Nov 24, 2026",
-          "title": "33.75M lifetime steps",
-          "status": "future"
-        },
-        {
-          "date": "November 15, 2026",
-          "title": "Start the run/walk training program",
-          "status": "future"
-        },
-        {
-          "date": "Nov 3, 2026",
-          "title": "33.5M lifetime steps",
-          "status": "future"
-        },
-        {
-          "date": "October 25, 2026",
-          "title": "Have done all 3 workouts from Lauren at the gym at least once",
-          "status": "future"
-        },
-        {
-          "date": "October 17, 2026",
-          "title": "Go the gym by myself & do workout",
-          "status": "current",
-          "note": "Second try — missed it in September."
+          "date": "Dec 2, 2026",
+          "title": "Day 2 walk/run intervals - 8 intervals, 1 min run/2 min walk",
+          "status": "current"
         }
       ]
     },
     {
       "name": "Already climbed",
       "rungs": [
+        {
+          "date": "November 30, 2026",
+          "title": "Start the run/walk training program",
+          "status": "done"
+        },
+        {
+          "date": "Nov 24, 2026",
+          "title": "33.75M lifetime steps",
+          "status": "done"
+        },
+        {
+          "date": "Nov 3, 2026",
+          "title": "33.5M lifetime steps",
+          "status": "done"
+        },
+        {
+          "date": "October 25, 2026",
+          "title": "Have done all 3 workouts from Lauren at the gym at least once",
+          "status": "missed"
+        },
+        {
+          "date": "October 17, 2026",
+          "title": "Go the gym by myself & do workout",
+          "status": "missed",
+          "note": "Second try — missed it in September."
+        },
         {
           "date": "Before October 2026",
           "title": "Running a bit — run/walk intervals",
