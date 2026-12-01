@@ -51,8 +51,78 @@
       "name": "Learning to run",
       "rungs": [
         {
+          "date": "Feb 5, 2027",
+          "title": "Day 30 continuous jog - 30 min",
+          "status": "future"
+        },
+        {
+          "date": "Feb 3, 2027",
+          "title": "Day 29 continuous jog - 30 min",
+          "status": "future"
+        },
+        {
+          "date": "Feb 1, 2027",
+          "title": "Day 28 continuous jog - 30 min",
+          "status": "future"
+        },
+        {
+          "date": "Jan 29, 2027",
+          "title": "Day 27 continuous jog - 25 min",
+          "status": "future"
+        },
+        {
+          "date": "Jan 27, 2027",
+          "title": "Day 26 continuous jog - 25 min",
+          "status": "future"
+        },
+        {
           "date": "Jan 26, 2027",
           "title": "34.5M lifetime steps",
+          "status": "future"
+        },
+        {
+          "date": "Jan 25, 2027",
+          "title": "Day 25 continuous jog - 25 min",
+          "status": "future"
+        },
+        {
+          "date": "Jan 22, 2027",
+          "title": "Day 24 walk/run intervals - 2 intervals, 15 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Jan 20, 2027",
+          "title": "Day 23 walk/run intervals - 2 intervals, 15 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Jan 18, 2027",
+          "title": "Day 22 walk/run intervals - 2 intervals, 15 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Jan 15, 2027",
+          "title": "Day 21 walk/run intervals - 2 intervals, 12 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Jan 13, 2027",
+          "title": "Day 20 walk/run intervals - 2 intervals, 12 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Jan 11, 2027",
+          "title": "Day 19 walk/run intervals - 2 intervals, 12 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Jan 8, 2027",
+          "title": "Day 18 walk/run intervals - 3 intervals, 8 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Jan 6, 2027",
+          "title": "Day 17 walk/run intervals - 3 intervals, 8 min run/2 min walk",
           "status": "future"
         },
         {
@@ -61,8 +131,78 @@
           "status": "future"
         },
         {
+          "date": "Jan 4, 2027",
+          "title": "Day 16 walk/run intervals - 3 intervals, 8 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Jan 1, 2027",
+          "title": "Day 15 walk/run intervals - 4 intervals, 5 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 30, 2026",
+          "title": "Day 14 walk/run intervals - 4 intervals, 5 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 28, 2026",
+          "title": "Day 13 walk/run intervals - 4 intervals, 5 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 25, 2026",
+          "title": "Day 12 walk/run intervals - 5 intervals, 3 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 23, 2026",
+          "title": "Day 11 walk/run intervals - 5 intervals, 3 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 21, 2026",
+          "title": "Day 10 walk/run intervals - 5 intervals, 3 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 18, 2026",
+          "title": "Day 9 walk/run intervals - 6 intervals, 2 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 16, 2026",
+          "title": "Day 8 walk/run intervals - 6 intervals, 2 min run/2 min walk",
+          "status": "future"
+        },
+        {
           "date": "Dec 15, 2026",
           "title": "34M lifetime steps",
+          "status": "future"
+        },
+        {
+          "date": "Dec 14, 2026",
+          "title": "Day 7 walk/run intervals - 6 intervals, 2 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 11, 2026",
+          "title": "Day 6 walk/run intervals - 7 intervals, 1.5 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 9, 2026",
+          "title": "Day 5 walk/run intervals - 7 intervals, 1.5 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 7, 2026",
+          "title": "Day 4 walk/run intervals - 7 intervals, 1.5 min run/2 min walk",
+          "status": "future"
+        },
+        {
+          "date": "Dec 4, 2026",
+          "title": "Day 3 walk/run intervals - 8 intervals, 1 min run/2 min walk",
           "status": "future"
         },
         {
