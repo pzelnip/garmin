@@ -14,3 +14,4 @@ htmlcov/
 # Health notes exports / physio summaries — never commit
 physio_notes/
 notes_*_to_*.md
+.DS_Store
