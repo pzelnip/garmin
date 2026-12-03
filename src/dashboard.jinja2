@@ -1375,6 +1375,13 @@
         }
         .rung-title { font-size: 15px; font-weight: 600; line-height: 1.3; }
         .rung-note { font-size: 12px; color: var(--text-dim); margin-top: 2px; }
+        .rung-evidence { font-size: 12px; margin-top: 2px; }
+        .rung-evidence a {
+            color: var(--accent-2);
+            font-weight: 600;
+            text-decoration: none;
+        }
+        .rung-evidence a:hover { text-decoration: underline; }
 
         /* Completed rungs: green bar, lit. */
         .rung.done .bar {
@@ -2713,6 +2720,7 @@
                     <div class="rung-date">{% if r.status == 'done' %}✓ {% elif r.status == 'missed' %}✗ {% endif %}{{ r.date }}</div>
                     <div class="rung-title">{{ r.title }}</div>
                     {% if r.note %}<div class="rung-note">{{ r.note }}</div>{% endif %}
+                    {% if r.evidence %}<div class="rung-evidence"><a href="{{ r.evidence }}" target="_blank" rel="noopener noreferrer">Evidence ↗</a></div>{% endif %}
                 </div>
             </div>
         {% endmacro %}
@@ -2727,6 +2735,7 @@
                 <div class="rung-body">
                     <div class="rung-date">{{ goals.summit.date }}</div>
                     <div class="rung-title">{{ goals.summit.title }}</div>
+                    {% if goals.summit.evidence %}<div class="rung-evidence"><a href="{{ goals.summit.evidence }}" target="_blank" rel="noopener noreferrer">Evidence ↗</a></div>{% endif %}
                 </div>
             </div>
             {% endif %}

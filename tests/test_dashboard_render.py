@@ -165,6 +165,49 @@ def test_goals_ladder_prefers_db_row_over_bundled_file(client):
     assert len(goals_panel.select(".rung.done")) == 1
 
 
+def test_goals_rung_evidence_renders_below_note_in_a_new_tab(client):
+    """An optional `evidence` URL shows as a link after the note and opens in a
+    new tab."""
+    seed_representative_week()
+    with db.Session(db.ENGINE) as session:
+        session.add(
+            db.Goals(
+                data={
+                    "summit": {"date": "Someday", "title": "Summit"},
+                    "phases": [
+                        {
+                            "name": "Only phase",
+                            "rungs": [
+                                {
+                                    "date": "d1",
+                                    "title": "Rung with evidence",
+                                    "status": "current",
+                                    "note": "A note",
+                                    "evidence": "https://example.com/run/1",
+                                }
+                            ],
+                        }
+                    ],
+                }
+            )
+        )
+        session.commit()
+
+    response = client.get("/dashboard")
+
+    soup = BeautifulSoup(response.data, "html.parser")
+    rung = soup.select_one('.tab-panel[data-tab="goals"] .rung.current')
+    note = rung.select_one(".rung-note")
+    evidence = rung.select_one(".rung-evidence")
+    link = evidence.select_one("a")
+
+    assert note.get_text(strip=True) == "A note"
+    assert note.find_next("div", class_="rung-evidence") is evidence
+    assert link["href"] == "https://example.com/run/1"
+    assert link["target"] == "_blank"
+    assert "noopener" in link["rel"]
+
+
 def test_steps_tab_is_active_by_default(client):
     seed_representative_week()
 

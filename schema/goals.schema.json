@@ -12,7 +12,8 @@
       "additionalProperties": false,
       "properties": {
         "date": { "type": "string", "minLength": 1 },
-        "title": { "type": "string", "minLength": 1 }
+        "title": { "type": "string", "minLength": 1 },
+        "evidence": { "type": "string", "minLength": 1 }
       }
     },
     "phases": {
@@ -34,7 +35,8 @@
                 "date": { "type": "string", "minLength": 1 },
                 "title": { "type": "string", "minLength": 1 },
                 "status": { "enum": ["done", "missed", "current", "future"] },
-                "note": { "type": "string" }
+                "note": { "type": "string" },
+                "evidence": { "type": "string", "minLength": 1 }
               }
             }
           }
