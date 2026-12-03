@@ -203,11 +203,6 @@
         {
           "date": "Dec 4, 2026",
           "title": "Day 3 walk/run intervals - 8 intervals, 1 min run/2 min walk",
-          "status": "future"
-        },
-        {
-          "date": "Dec 2, 2026",
-          "title": "Day 2 walk/run intervals - 8 intervals, 1 min run/2 min walk",
           "status": "current"
         }
       ]
@@ -215,6 +210,11 @@
     {
       "name": "Already climbed",
       "rungs": [
+        {
+          "date": "Dec 2, 2026",
+          "title": "Day 2 walk/run intervals - 8 intervals, 1 min run/2 min walk",
+          "status": "done"
+        },
         {
           "date": "November 30, 2026",
           "title": "Start the run/walk training program",
