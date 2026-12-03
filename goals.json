@@ -212,8 +212,9 @@
       "rungs": [
         {
           "date": "Dec 2, 2026",
+          "status": "done",
           "title": "Day 2 walk/run intervals - 8 intervals, 1 min run/2 min walk",
-          "status": "done"
+          "evidence": "https://www.strava.com/activities/21209675083"
         },
         {
           "date": "November 30, 2026",
