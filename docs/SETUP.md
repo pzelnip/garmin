@@ -5,12 +5,60 @@ host). Paths below assume `/home/pi/temp/sandbox/garmin` — adjust as needed.
 
 ## 1. System prerequisites
 
-- Python 3.15+ (project uses `requires-python = ">=3.15"` per `pyproject.toml`)
 - `git`, `cron`, `curl`, `psql` (PostgreSQL client; used by `db_sess.sh`)
-- [`uv`](https://github.com/astral-sh/uv) for dependency management:
+- [`uv`](https://github.com/astral-sh/uv) for dependencies and running
+  commands:
 
 ```shell
   curl -LsSf https://astral.sh/uv/install.sh | sh
+```
+
+- [`asdf`](https://asdf-vm.com) for the Python interpreter itself. The
+  version is pinned in the repo's `.tool-versions`. `pyproject.toml` tells uv
+  to use only a non-uv Python and never to download one, so `uv sync` fails
+  if asdf's Python isn't on `PATH`.
+
+### Installing asdf + Python on the Pi (Raspberry Pi OS / Debian, arm64)
+
+asdf (0.16+) is a single Go binary. Grab the `linux-arm64` tarball from the
+[releases page](https://github.com/asdf-vm/asdf/releases). There's no
+32-bit ARM build, so `uname -m` must say `aarch64`:
+
+```shell
+ASDF_VERSION=v0.20.2   # or whatever's latest
+BASE=https://github.com/asdf-vm/asdf/releases/download
+curl -fsSL "$BASE/${ASDF_VERSION}/asdf-${ASDF_VERSION}-linux-arm64.tar.gz" \
+  | tar -xz -C ~/.local/bin asdf
+asdf --version
+```
+
+(`~/.local/bin` is already on `PATH`, because the uv installer put it there.)
+
+Add the shims dir to `PATH` in `~/.bashrc`, then open a new shell:
+
+```shell
+echo 'export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"' >> ~/.bashrc
+```
+
+asdf's python plugin builds CPython from source with `pyenv`'s
+`python-build`, so install the build dependencies first:
+
+```shell
+sudo apt update
+sudo apt install -y build-essential libssl-dev zlib1g-dev libbz2-dev \
+  libreadline-dev libsqlite3-dev libncursesw5-dev xz-utils tk-dev \
+  libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev libzstd-dev
+```
+
+Then install the plugin and the pinned version (run from the repo so it
+reads `.tool-versions`). Compiling on a Pi takes a while (roughly 20–40
+minutes):
+
+```shell
+cd /home/pi/temp/sandbox/garmin
+asdf plugin add python
+asdf install          # installs everything listed in .tool-versions
+python --version      # should match .tool-versions
 ```
 
 - A Postgres database reachable from the Pi (local or hosted). SQLite also
@@ -26,8 +74,15 @@ cd garmin
 uv sync
 ```
 
-`uv sync` creates `.venv/` and installs everything from `uv.lock`. The
-wrapper script and Makefile expect `.venv/bin/python`.
+`uv sync` creates `.venv/` on asdf's Python and installs everything from
+`uv.lock`. The wrapper script and Makefile expect `.venv/bin/python`. That
+venv links to the real interpreter under `~/.asdf/installs/`, not to the
+asdf shim, so cron and systemd don't need asdf on their `PATH`.
+
+**Bumping Python:** edit `.tool-versions`, then run `asdf install`, then
+`rm -rf .venv && uv sync` on each machine. Don't
+`asdf uninstall` the old version until the venv has been rebuilt, because
+the old venv still points at it.
 
 ## 3. Configure environment variables
 

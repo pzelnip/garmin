@@ -24,6 +24,12 @@ dev = [
     "ruff",
 ]
 
+[tool.uv]
+# The interpreter comes from asdf (.tool-versions), not uv: fail loudly rather
+# than silently falling back to a uv-managed download.
+python-preference = "only-system"
+python-downloads = "never"
+
 [tool.black]
 # Pin target to the interpreter we run under; an open `requires-python = ">=3.15"`
 # otherwise makes black target a newer version and fail its AST safety check on 3.15.
