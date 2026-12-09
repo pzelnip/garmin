@@ -79,7 +79,7 @@ GARMIN_DASHBOARD_DEBUG=1 ./.venv/bin/python src/app.py
                                            # http://localhost:9329/dashboard
 ```
 
-The Python interpreter is managed by **asdf** (pinned in `.tool-versions`);
+The Python interpreter is managed by **mise** (pinned in `.tool-versions`);
 uv handles dependencies and `uv run` only, and is configured in
 `pyproject.toml` never to download or use a uv-managed Python. See
 [docs/SETUP.md](docs/SETUP.md).

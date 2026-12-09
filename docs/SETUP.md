@@ -13,57 +13,46 @@ host). Paths below assume `/home/pi/temp/sandbox/garmin` — adjust as needed.
   curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-- [`asdf`](https://asdf-vm.com) for the Python interpreter itself. The
+- [`mise`](https://mise.jdx.dev) for the Python interpreter itself. The
   version is pinned in the repo's `.tool-versions`. `pyproject.toml` tells uv
   to use only a non-uv Python and never to download one, so `uv sync` fails
-  if asdf's Python isn't on `PATH`.
+  if mise's Python isn't on `PATH`.
 
-### Installing asdf + Python on the Pi (Raspberry Pi OS / Debian, arm64)
+### Installing mise + Python on the Pi
 
-asdf (0.16+) is a single Go binary. Grab the `linux-arm64` tarball from the
-[releases page](https://github.com/asdf-vm/asdf/releases). There's no
-32-bit ARM build, so `uname -m` must say `aarch64`:
+mise installs Python from pre-built
+[python-build-standalone](https://github.com/astral-sh/python-build-standalone)
+binaries, so nothing is compiled and an install takes seconds. (asdf compiles
+from source, which took over an hour on a 1 GB Pi and needed extra swap.)
 
-```shell
-ASDF_VERSION=v0.20.2   # or whatever's latest
-BASE=https://github.com/asdf-vm/asdf/releases/download
-curl -fsSL "$BASE/${ASDF_VERSION}/asdf-${ASDF_VERSION}-linux-arm64.tar.gz" \
-  | tar -xz -C ~/.local/bin asdf
-asdf --version
-```
-
-(`~/.local/bin` is already on `PATH`, because the uv installer put it there.)
-
-Add the shims dir to `PATH` in `~/.bashrc`, then open a new shell:
+Install mise from its own apt repo (Debian's package, if any, lags behind):
 
 ```shell
-echo 'export PATH="${ASDF_DATA_DIR:-$HOME/.asdf}/shims:$PATH"' >> ~/.bashrc
-```
-
-asdf's python plugin builds CPython from source with `pyenv`'s
-`python-build`, so install the build dependencies first:
-
-```shell
+sudo install -dm 755 /etc/apt/keyrings
+curl -fsSL https://mise.jdx.dev/gpg-key.pub | gpg --dearmor \
+  | sudo tee /etc/apt/keyrings/mise-archive-keyring.gpg > /dev/null
+KEY=/etc/apt/keyrings/mise-archive-keyring.gpg
+ARCH=$(dpkg --print-architecture)
+echo "deb [signed-by=$KEY arch=$ARCH] https://mise.jdx.dev/deb stable main" \
+  | sudo tee /etc/apt/sources.list.d/mise.list
 sudo apt update
-sudo apt install -y build-essential libssl-dev zlib1g-dev libbz2-dev \
-  libreadline-dev libsqlite3-dev libncursesw5-dev xz-utils tk-dev \
-  libxml2-dev libxmlsec1-dev libffi-dev liblzma-dev libzstd-dev
+sudo apt install -y mise
+echo 'eval "$(mise activate bash)"' >> ~/.bashrc
+exec bash                                  # reload the shell
 ```
 
-Then install the plugin and the pinned version (run from the repo so it
-reads `.tool-versions`). Compiling on a Pi takes a while (roughly 20–40
-minutes):
+Run `exec bash` by itself, not as part of a pasted block: it replaces the
+shell, and any lines pasted after it are lost.
+
+Then, from the repo, install the version pinned in `.tool-versions`. mise
+only picks up `.tool-versions` inside the repo; elsewhere `python` is the
+system's (3.13 on Debian 13):
 
 ```shell
 cd /home/pi/temp/sandbox/garmin
-asdf plugin add python
-asdf install          # installs everything listed in .tool-versions
+mise install
 python --version      # should match .tool-versions
 ```
-
-- A Postgres database reachable from the Pi (local or hosted). SQLite also
-  works via `CONN_STR`; the codebase uses SQLAlchemy/SQLModel and is
-  agnostic about backend.
 
 ## 2. Clone and install dependencies
 
@@ -74,14 +63,14 @@ cd garmin
 uv sync
 ```
 
-`uv sync` creates `.venv/` on asdf's Python and installs everything from
+`uv sync` creates `.venv/` on mise's Python and installs everything from
 `uv.lock`. The wrapper script and Makefile expect `.venv/bin/python`. That
-venv links to the real interpreter under `~/.asdf/installs/`, not to the
-asdf shim, so cron and systemd don't need asdf on their `PATH`.
+venv links to the real interpreter under `~/.local/share/mise/installs/`,
+so cron and systemd don't need mise on their `PATH`.
 
-**Bumping Python:** edit `.tool-versions`, then run `asdf install`, then
+**Bumping Python:** edit `.tool-versions`, then run `mise install`, then
 `rm -rf .venv && uv sync` on each machine. Don't
-`asdf uninstall` the old version until the venv has been rebuilt, because
+`mise uninstall` the old version until the venv has been rebuilt, because
 the old venv still points at it.
 
 ## 3. Configure environment variables

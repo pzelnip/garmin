@@ -25,7 +25,7 @@ dev = [
 ]
 
 [tool.uv]
-# The interpreter comes from asdf (.tool-versions), not uv: fail loudly rather
+# The interpreter comes from mise (.tool-versions), not uv: fail loudly rather
 # than silently falling back to a uv-managed download.
 python-preference = "only-system"
 python-downloads = "never"
