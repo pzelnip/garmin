@@ -9,5 +9,12 @@
       "fileMatch": ["/goals.json"],
       "url": "./schema/goals.schema.json"
     }
-  ]
+  ],
+  "workbench.colorCustomizations": {
+    "titleBar.activeBackground": "#3a6b2a",
+    "titleBar.activeForeground": "#e8f5e0",
+    "titleBar.inactiveBackground": "#294b1d",
+    "titleBar.inactiveForeground": "#a9c59c",
+    "titleBar.border": "#618955"
+  }
 }
