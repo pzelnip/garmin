@@ -278,6 +278,24 @@ def test_milestone_projection_bar_is_in_template(client):
     assert "daysSinceLast" in html
 
 
+def test_only_current_streak_is_highlighted_in_top_streaks(client):
+    yesterday = date.today() - timedelta(days=1)
+    current = [yesterday - timedelta(days=n) for n in range(2)]
+    older = [yesterday - timedelta(days=n) for n in range(5, 9)]
+    with db.Session(db.ENGINE) as session:
+        for day in sorted(current + older):
+            add_day(session, day=day, step_count=12_000)
+        session.commit()
+
+    response = client.get("/dashboard")
+
+    soup = BeautifulSoup(response.data, "html.parser")
+    highlighted = soup.select("tr.current-streak")
+    assert len(highlighted) == 1
+    cells = [td.get_text(strip=True) for td in highlighted[0].select("td")]
+    assert cells == ["2", "2", current[-1].isoformat(), current[0].isoformat()]
+
+
 def test_notes_are_not_rendered_unescaped(client):
     with db.Session(db.ENGINE) as session:
         add_day(

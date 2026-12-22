@@ -231,6 +231,8 @@
         }
         td.num { text-align: right; font-variant-numeric: tabular-nums; }
         tr:last-child td { border-bottom: none; }
+        tr.current-streak td { background: rgba(94, 234, 212, 0.08); }
+        tr.current-streak td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
         .tables-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
@@ -2150,12 +2152,12 @@
     <!-- Tables -->
     <div class="tables-grid">
         <div class="chart-panel">
-            <h2 data-tooltip="The 10 longest runs of consecutive goal-met days, with start/end dates. The active streak (if any) is highlighted at the top of the stat grid.">Top 10 Streaks</h2>
+            <h2 data-tooltip="The 10 longest runs of consecutive goal-met days, with start/end dates. The active streak is highlighted if it makes the list.">Top 10 Streaks</h2>
             <table>
                 <thead><tr><th>#</th><th>Days</th><th>Start</th><th>End</th></tr></thead>
                 <tbody>
                 {% for s in data.top_streaks %}
-                    <tr>
+                    <tr{% if data.current_streak and s.start == data.current_streak.start %} class="current-streak"{% endif %}>
                         <td>{{ loop.index }}</td>
                         <td class="num">{{ s.days }}</td>
                         <td>{{ s.start }}</td>
