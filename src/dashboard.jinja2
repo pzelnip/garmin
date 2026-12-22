@@ -1470,6 +1470,7 @@
         .sp-intro p { color: var(--text-dim); line-height: 1.55; margin: 0; }
         .sp-header {
             display: flex;
+            flex-wrap: wrap;
             align-items: center;
             gap: 14px;
             margin-bottom: 12px;
@@ -1479,6 +1480,7 @@
         /* Calendar-month goal vs actual totals, next to the month title. */
         .sp-monthtotal {
             display: flex;
+            flex-wrap: wrap;
             align-items: stretch;
             gap: 8px;
             padding: 4px 4px 4px 14px;
@@ -1529,6 +1531,17 @@
             border: 1px solid rgba(248,113,113,0.4);
             color: var(--danger);
         }
+        /* Projected month-end totals, shown only while the month is in progress. */
+        .sp-monthtotal .sp-mt-proj {
+            display: grid;
+            grid-template-columns: auto auto;
+            align-content: center;
+            gap: 2px 10px;
+            padding: 0 6px;
+            font-size: 11px;
+            color: var(--text-dim);
+        }
+        .sp-mt-proj .sp-pct { text-align: right; }
         /* 7 day columns + a trailing week-summary column. */
         .sp-dow {
             display: grid;
@@ -1683,7 +1696,8 @@
             font-size: 11px;
             color: var(--text-dim);
         }
-        .sp-weekcmp-row .sp-pct { font-variant-numeric: tabular-nums; font-weight: 600; }
+        .sp-weekcmp-row .sp-pct,
+        .sp-mt-proj .sp-pct { font-variant-numeric: tabular-nums; font-weight: 600; }
         .sp-pct.sp-up { color: #34d399; }
         .sp-pct.sp-down { color: var(--danger); }
         .sp-pct.sp-flat { color: var(--text-dim); }
@@ -2764,7 +2778,8 @@
             <p>Plan daily step targets on a month calendar. Click any day to set
             a target (past days too, for backfilling); each planned day shows the
             same weekday from the previous four weeks (goal / actual) for
-            reference, and each week lists its step total vs the three prior weeks.</p>
+            reference, and each week lists its step total vs the three prior weeks.
+            The current month also projects where you'll finish.</p>
             <p>To set one target across several days at once, ⌘/Ctrl-click days
             (or hit <em>Select days</em> and click them), then use <em>Set target</em>.
             Shift-click extends a range; the selection survives month changes.</p>
@@ -5276,6 +5291,47 @@
             return `<div class="${classes.join(' ')}" data-iso="${iso}" data-editable="1">${inner}</div>`;
         }
 
+        // Where the in-progress month will finish: (a) holding the daily average
+        // so far, and (b) hitting the target on every remaining day. "So far"
+        // ends at the last completed day with step data, so today's partial
+        // count doesn't drag the average down and an unsynced day still counts
+        // as remaining.
+        function spProjectionHtml(year, month, goalTotal) {
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const recs = [];
+            let through = 0;
+            for (let d = 1; d <= daysInMonth; d++) {
+                const iso = spIso(new Date(year, month, d));
+                recs.push(spData[iso] || {});
+                if (iso < spTodayIso && recs[d - 1].steps != null) through = d;
+            }
+            if (!through) return '';
+
+            const done = recs.slice(0, through).filter(r => r.steps != null);
+            const total = done.reduce((sum, r) => sum + r.steps, 0);
+            const avg = total / done.length;
+            const remaining = recs.slice(through);
+            // max(): today may already have beaten its target.
+            const atTargets = total + remaining.reduce(
+                (sum, r) => sum + Math.max(r.target || 0, r.steps || 0), 0);
+            const noTarget = remaining.filter(r => r.target == null).length;
+
+            const row = (label, value, tip) => {
+                const cls = goalTotal == null ? '' : (value >= goalTotal ? 'sp-up' : 'sp-down');
+                return `<span title="${tip}">${label}</span>`
+                    + `<span class="sp-pct ${cls}" title="${tip}">${spFmtFull(value)}</span>`;
+            };
+            const soFar = `${spFmtFull(total)} steps through day ${through}`;
+            return '<div class="sp-mt-proj">'
+                + row(`Projected at ${spFmtFull(Math.round(avg))}/day avg`,
+                    Math.round(avg * daysInMonth),
+                    `${soFar}, holding the same daily average to month end`)
+                + row('Projected if targets hit', atTargets,
+                    `${soFar}, plus the target for each remaining day`
+                    + (noTarget ? ` (${noTarget} without a target)` : ''))
+                + '</div>';
+        }
+
         // Goal / actual step totals for the displayed calendar month only
         // (days that fall in spCursor.month, ignoring the grid's spill days).
         function spRenderMonthTotal() {
@@ -5303,6 +5359,9 @@
                 html += `<div class="sp-mt-delta ${cls}">`
                     + `<span class="sp-mt-pct">${sign}${Math.abs(pct).toFixed(0)}%</span>`
                     + `<span class="sp-mt-diff">${sign}${spFmtFull(Math.abs(diff))}</span></div>`;
+            }
+            if (year === spToday.getFullYear() && month === spToday.getMonth()) {
+                html += spProjectionHtml(year, month, goalTotal);
             }
             document.getElementById('sp-monthtotal').innerHTML = html;
         }
