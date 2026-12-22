@@ -126,11 +126,6 @@
           "status": "future"
         },
         {
-          "date": "Jan 5, 2027",
-          "title": "34.25M lifetime steps",
-          "status": "future"
-        },
-        {
           "date": "Jan 4, 2027",
           "title": "Day 16 walk/run intervals - 3 intervals, 8 min run/2 min walk",
           "status": "future"
@@ -176,11 +171,6 @@
           "status": "future"
         },
         {
-          "date": "Dec 15, 2026",
-          "title": "34M lifetime steps",
-          "status": "future"
-        },
-        {
           "date": "Dec 14, 2026",
           "title": "Day 7 walk/run intervals - 6 intervals, 2 min run/2 min walk",
           "status": "future"
@@ -210,6 +200,16 @@
     {
       "name": "Already climbed",
       "rungs": [
+        {
+          "date": "Dec 21, 2027",
+          "title": "34.25M lifetime steps",
+          "status": "done"
+        },
+        {
+          "date": "Dec 3, 2026",
+          "title": "34M lifetime steps",
+          "status": "done"
+        },
         {
           "date": "Dec 2, 2026",
           "status": "done",
