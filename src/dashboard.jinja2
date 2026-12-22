@@ -1534,14 +1534,16 @@
         /* Projected month-end totals, shown only while the month is in progress. */
         .sp-monthtotal .sp-mt-proj {
             display: grid;
-            grid-template-columns: auto auto;
             align-content: center;
-            gap: 2px 10px;
+            align-items: center;
+            grid-template-columns: auto auto auto;
+            gap: 2px 6px;
             padding: 0 6px;
             font-size: 11px;
             color: var(--text-dim);
         }
         .sp-mt-proj .sp-pct { text-align: right; }
+        .sp-mt-proj .sp-mt-caret { font-size: 8px; }
         /* 7 day columns + a trailing week-summary column. */
         .sp-dow {
             display: grid;
@@ -5186,8 +5188,10 @@
             const gridStart = spAddDays(first, -leading);
             const gridEnd = spAddDays(gridStart, numWeeks * 7 - 1);
             // Reach 4 weeks before the grid so we have same-weekday history and
-            // 3-week weekly comparisons for the first visible week.
-            const fetchStart = spAddDays(gridStart, -28);
+            // 3-week weekly comparisons for the first visible week, and at least
+            // to the start of the previous month for the projection carets.
+            const fetchStart = new Date(Math.min(
+                spAddDays(gridStart, -28), new Date(year, month - 1, 1)));
 
             spTitle.textContent = spMonthLabel(year, month);
             try {
@@ -5316,10 +5320,27 @@
                 (sum, r) => sum + Math.max(r.target || 0, r.steps || 0), 0);
             const noTarget = remaining.filter(r => r.target == null).length;
 
+            let prevTotal = null;
+            const prevDays = new Date(year, month, 0).getDate();
+            for (let d = 1; d <= prevDays; d++) {
+                const s = spData[spIso(new Date(year, month - 1, d))]?.steps;
+                if (s != null) prevTotal = (prevTotal || 0) + s;
+            }
+            // Neutral colour: the number's green/red already means "vs goal".
+            const caret = (value) => {
+                if (prevTotal == null || value === prevTotal) return '<span></span>';
+                const up = value > prevTotal;
+                const tip = `${spFmtFull(Math.abs(value - prevTotal))} ${up ? 'above' : 'below'} `
+                    + `${spMonthLabel(year, month - 1)} (${spFmtFull(prevTotal)})`;
+                return `<span class="sp-mt-caret" title="${tip}" role="img" aria-label="${tip}">`
+                    + `${up ? '▲' : '▼'}</span>`;
+            };
+
             const row = (label, value, tip) => {
                 const cls = goalTotal == null ? '' : (value >= goalTotal ? 'sp-up' : 'sp-down');
                 return `<span title="${tip}">${label}</span>`
-                    + `<span class="sp-pct ${cls}" title="${tip}">${spFmtFull(value)}</span>`;
+                    + `<span class="sp-pct ${cls}" title="${tip}">${spFmtFull(value)}</span>`
+                    + caret(value);
             };
             const soFar = `${spFmtFull(total)} steps through day ${through}`;
             return '<div class="sp-mt-proj">'
