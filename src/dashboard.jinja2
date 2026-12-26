@@ -2655,6 +2655,8 @@
                     <button type="button" data-md="ol" title="Numbered list">1.</button>
                     <button type="button" data-md="task" title="Task list">☐</button>
                     <button type="button" data-md="quote" title="Quote">❝</button>
+                    <span class="tb-sep"></span>
+                    <button type="button" id="day-notes-meds" title="Add a Meds section copied from the last day that has one">Meds</button>
                 </div>
             </div>
             <textarea id="day-notes" rows="20" placeholder="Notes for this day… (Markdown supported).  Things like workouts, notable meals, medications, etc."></textarea>
@@ -4547,9 +4549,6 @@
             moodStatus.textContent = '';
             moodStatus.className = 'day-notes-status';
 
-            // Default mode is decided below once notesField.value is set:
-            // Preview if the day has saved notes, Write otherwise.
-
             // Today is always rendered as the "notes + mood only" view
             // regardless of whether a stub row exists yet, because the
             // Garmin sync only runs after the day has passed — any
@@ -4563,8 +4562,7 @@
                 if (daySleepStagesChart) { daySleepStagesChart.destroy(); daySleepStagesChart = null; }
                 empty.textContent = 'Waiting on today’s Garmin sync. You can still record notes and mood below.';
                 empty.style.display = 'block';
-                notesField.value = data.notes || '';
-                if (notesField.value) { showNotesPreview(); } else { showNotesWrite(); }
+                loadDayNotes(data.notes);
                 notesPanel.style.display = '';
                 renderMoodChips(data.mood_score ?? null);
                 moodPanel.style.display = '';
@@ -4581,8 +4579,7 @@
                 if (daySleepStagesChart) { daySleepStagesChart.destroy(); daySleepStagesChart = null; }
                 empty.textContent = 'No Garmin data for this day yet — it lands at the next morning sync. You can still record notes and mood below.';
                 empty.style.display = 'block';
-                notesField.value = data.notes || '';
-                if (notesField.value) { showNotesPreview(); } else { showNotesWrite(); }
+                loadDayNotes(data.notes);
                 notesPanel.style.display = '';
                 renderMoodChips(data.mood_score ?? null);
                 moodPanel.style.display = '';
@@ -4605,8 +4602,7 @@
             grid.style.display = '';
             source.textContent = data.source ? `source: ${data.source}` : '';
 
-            notesField.value = data.notes || '';
-            if (notesField.value) { showNotesPreview(); } else { showNotesWrite(); }
+            loadDayNotes(data.notes);
             notesPanel.style.display = '';
 
             renderMoodChips(data.mood_score);
@@ -4936,6 +4932,17 @@
             notesPreviewTab.classList.add('active');
             notesWriteTab.classList.remove('active');
         }
+        // Saved notes open in Preview; blank days open in Write with a starter heading.
+        const NOTES_TEMPLATE = '## Notables\n\n* ';
+        function loadDayNotes(saved) {
+            notesField.value = saved || NOTES_TEMPLATE;
+            if (saved) { showNotesPreview(); } else { showNotesWrite(); }
+        }
+        // An untouched starter counts as no notes, so saving only a mood
+        // doesn't leave an empty heading in search and exports.
+        function notesToSave() {
+            return notesField.value.trim() === NOTES_TEMPLATE.trim() ? '' : notesField.value;
+        }
         notesWriteTab.addEventListener('click', showNotesWrite);
         notesPreviewTab.addEventListener('click', showNotesPreview);
 
@@ -4986,6 +4993,33 @@
             if (!btn) return;
             const action = MD_ACTIONS[btn.dataset.md];
             if (action) action();
+        });
+        const notesMedsBtn = document.getElementById('day-notes-meds');
+        notesMedsBtn.addEventListener('click', async () => {
+            const hasMeds = () => /^##[ \t]+Meds[ \t]*$/im.test(notesField.value);
+            if (hasMeds()) {
+                setNotesStatus('This day already has a Meds section', '');
+                return;
+            }
+            const iso = dayPicker.value;
+            notesMedsBtn.disabled = true;
+            try {
+                const res = await fetch(`/api/meds/previous/${iso}`);
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                // The day may have been switched while the request was in flight.
+                if (dayPicker.value !== iso || hasMeds()) return;
+                const items = body.items.length ? body.items.join('\n') : '* ';
+                const existing = notesField.value.replace(/\n+$/, '');
+                notesField.value = `${existing ? existing + '\n\n' : ''}## Meds\n\n${items}`;
+                notesField.focus();
+                notesField.setSelectionRange(notesField.value.length, notesField.value.length);
+                setNotesStatus(body.day ? `Meds copied from ${body.day} (not saved yet)` : 'No earlier Meds section to copy', '');
+            } catch (err) {
+                if (dayPicker.value === iso) setNotesStatus(`Failed: ${err.message}`, 'error');
+            } finally {
+                notesMedsBtn.disabled = false;
+            }
         });
         const notesHeadingSelect = document.getElementById('day-notes-heading');
         notesHeadingSelect.addEventListener('change', e => {
@@ -5091,7 +5125,7 @@
                     method: 'PUT',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        notes: notesField.value,
+                        notes: notesToSave(),
                         mood_score: moodSelected,
                     }),
                 });

@@ -251,6 +251,38 @@ def test_export_rejects_end_before_start(client):
 # ------------- Tests for day detail (GET /api/day/<iso>) ------------
 
 
+def test_previous_meds_returns_bullets_from_latest_earlier_section(client):
+    seed(
+        {
+            date(2026, 1, 1): "## Meds\n\n* old",
+            date(2026, 1, 2): (
+                "## Notables\n\n* walk\n\n## Meds\n\n(a remark)\n\n"
+                "* vitamin c\n* 2 magnesium\n\n## Other\n\n* not a med"
+            ),
+            date(2026, 1, 3): "## Notables\n\n* stopped meds",
+            date(2026, 1, 4): "## Meds\n\n* same day",
+            date(2026, 1, 5): "## Meds\n\n* future",
+        }
+    )
+
+    response = client.get("/api/meds/previous/2026-01-04")
+
+    assert response.get_json() == {
+        "day": "2026-01-02",
+        "items": ["* vitamin c", "* 2 magnesium"],
+    }
+
+
+def test_previous_meds_is_empty_when_no_earlier_section(client):
+    response = client.get("/api/meds/previous/2026-01-04")
+
+    assert response.get_json() == {"day": None, "items": []}
+
+
+def test_previous_meds_rejects_malformed_date(client):
+    assert client.get("/api/meds/previous/nope").status_code == 400
+
+
 def test_day_detail_returns_found_false_for_unseeded_day(client):
     response = client.get("/api/day/2026-01-01")
 

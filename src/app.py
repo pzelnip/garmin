@@ -310,6 +310,46 @@ def export_notes():
     )
 
 
+def _extract_meds(notes):
+    """Return the bullet lines under the first "## Meds" heading in `notes`.
+    Non-bullet text is dropped so one-off remarks don't carry forward."""
+    section = re.search(
+        r"^##[ \t]+Meds[ \t]*\r?$(.*?)(?=^#{1,2}[ \t]|\Z)",
+        notes,
+        flags=re.MULTILINE | re.DOTALL | re.IGNORECASE,
+    )
+    if section is None:
+        return []
+    return [
+        line.rstrip()
+        for line in section.group(1).splitlines()
+        if re.match(r"\s*[*-]\s+\S", line)
+    ]
+
+
+@app.route("/api/meds/previous/<iso_date>")
+def previous_meds(iso_date):
+    """Return the meds list from the most recent day before `iso_date` that
+    has one, so the Day tab can carry it forward."""
+    target = _parse_iso_date(iso_date)
+    if target is None:
+        return jsonify({"error": "expected YYYY-MM-DD"}), 400
+
+    with db_session() as session:
+        stmt = (
+            select(DayStats.day, DayStats.notes)
+            .where(DayStats.day < target)
+            .where(DayStats.notes.ilike("%Meds%"))
+            .order_by(DayStats.day.desc())
+        )
+        for day, notes in session.exec(stmt):
+            items = _extract_meds(notes)
+            if items:
+                return jsonify({"day": day.isoformat(), "items": items})
+
+    return jsonify({"day": None, "items": []})
+
+
 @app.route("/api/day/<iso_date>")
 def day_detail(iso_date):
     """Return one day's DayStats fields as JSON for the Day-view tab."""
