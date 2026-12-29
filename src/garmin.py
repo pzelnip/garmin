@@ -36,22 +36,19 @@ def get_from_garmin(day: date, session) -> DayStats:
 
     entry = API.get_stats_and_body(day)
 
+    # None means the fetch failed, so any stored values are kept below; an
+    # empty dict means Garmin genuinely has no data for the day.
     try:
         hydration = API.get_hydration_data(day) or {}
     except Exception as ex:
         logging.warning(f"Could not fetch hydration for {day}: {ex}")
-        hydration = {}
+        hydration = None
 
     try:
         sleep_data = API.get_sleep_data(day) or {}
     except Exception as ex:
         logging.warning(f"Could not fetch sleep for {day}: {ex}")
-        sleep_data = {}
-
-    sleep_dto = sleep_data.get("dailySleepDTO") or {}
-    sleep_score = ((sleep_dto.get("sleepScores") or {}).get("overall") or {}).get(
-        "value"
-    )
+        sleep_data = None
 
     # UPSERT: may already exist as a manual-entry stub created from the
     # dashboard's notes/mood panel for today, before the sync ran. In that
@@ -81,14 +78,18 @@ def get_from_garmin(day: date, session) -> DayStats:
     daystats.max_stress = entry["maxStressLevel"]
     daystats.resting_heart_rate = entry["restingHeartRate"]
     daystats.stress = entry["averageStressLevel"]
-    daystats.water_consumed_ml = _round_or_none(hydration.get("valueInML"))
-    daystats.water_goal_ml = _round_or_none(hydration.get("goalInML"))
-    daystats.sleep_total_seconds = sleep_dto.get("sleepTimeSeconds")
-    daystats.sleep_deep_seconds = sleep_dto.get("deepSleepSeconds")
-    daystats.sleep_light_seconds = sleep_dto.get("lightSleepSeconds")
-    daystats.sleep_rem_seconds = sleep_dto.get("remSleepSeconds")
-    daystats.sleep_awake_seconds = sleep_dto.get("awakeSleepSeconds")
-    daystats.sleep_score = sleep_score
+    if hydration is not None:
+        daystats.water_consumed_ml = _round_or_none(hydration.get("valueInML"))
+        daystats.water_goal_ml = _round_or_none(hydration.get("goalInML"))
+    if sleep_data is not None:
+        sleep_dto = sleep_data.get("dailySleepDTO") or {}
+        sleep_scores = sleep_dto.get("sleepScores") or {}
+        daystats.sleep_total_seconds = sleep_dto.get("sleepTimeSeconds")
+        daystats.sleep_deep_seconds = sleep_dto.get("deepSleepSeconds")
+        daystats.sleep_light_seconds = sleep_dto.get("lightSleepSeconds")
+        daystats.sleep_rem_seconds = sleep_dto.get("remSleepSeconds")
+        daystats.sleep_awake_seconds = sleep_dto.get("awakeSleepSeconds")
+        daystats.sleep_score = (sleep_scores.get("overall") or {}).get("value")
     daystats.source = Source.garmin  # flips from manual_entry on upsert
 
     session.commit()

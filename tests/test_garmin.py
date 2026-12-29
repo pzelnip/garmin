@@ -192,3 +192,43 @@ def test_process_range_force_refetches_synced_day_and_keeps_manual_fields(
         assert row.notes == "Father's day brunch"
         assert row.mood_score == 7
     engine.dispose()
+
+
+def _raise(*_):
+    raise RuntimeError("429 rate limited")
+
+
+def test_failed_water_and_sleep_fetches_keep_stored_values(
+    session, fake_api, monkeypatch
+):
+    session.add(
+        make_day(
+            day=date(2026, 6, 21),
+            water_consumed_ml=2125,
+            water_goal_ml=2000,
+            sleep_total_seconds=27000,
+            sleep_score=81,
+        )
+    )
+    session.commit()
+    monkeypatch.setattr(garmin.API, "get_hydration_data", _raise)
+    monkeypatch.setattr(garmin.API, "get_sleep_data", _raise)
+
+    result = garmin.get_from_garmin(date(2026, 6, 21), session)
+
+    assert result.water_consumed_ml == 2125
+    assert result.water_goal_ml == 2000
+    assert result.sleep_total_seconds == 27000
+    assert result.sleep_score == 81
+
+
+def test_failed_water_and_sleep_fetches_on_new_day_store_nulls(
+    session, fake_api, monkeypatch
+):
+    monkeypatch.setattr(garmin.API, "get_hydration_data", _raise)
+    monkeypatch.setattr(garmin.API, "get_sleep_data", _raise)
+
+    result = garmin.get_from_garmin(date(2026, 6, 21), session)
+
+    assert result.water_consumed_ml is None
+    assert result.sleep_score is None
