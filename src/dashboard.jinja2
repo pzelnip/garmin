@@ -232,6 +232,26 @@
         td.num { text-align: right; font-variant-numeric: tabular-nums; }
         tr:last-child td { border-bottom: none; }
         tr.current-streak td { background: rgba(94, 234, 212, 0.08); }
+        tr.current-streak { position: relative; cursor: help; }
+        tr.current-streak:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            top: calc(100% + 4px);
+            left: 12px;
+            background: #0f1419;
+            color: var(--text);
+            border: 1px solid var(--grid);
+            border-radius: 6px;
+            padding: 8px 10px;
+            font-size: 12px;
+            line-height: 1.4;
+            width: max-content;
+            max-width: 320px;
+            white-space: pre-line;
+            pointer-events: none;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.4);
+        }
         tr.current-streak td:first-child { box-shadow: inset 2px 0 0 var(--accent); }
         .tables-grid {
             display: grid;
@@ -2168,12 +2188,17 @@
     <!-- Tables -->
     <div class="tables-grid">
         <div class="chart-panel">
-            <h2 data-tooltip="The 10 longest runs of consecutive goal-met days, with start/end dates. The active streak is highlighted if it makes the list.">Top 10 Streaks</h2>
+            <h2 data-tooltip="The 10 longest runs of consecutive goal-met days, with start/end dates. The active streak is highlighted if it makes the list; hover it to see when it passes the next one up.">Top 10 Streaks</h2>
             <table>
                 <thead><tr><th>#</th><th>Days</th><th>Start</th><th>End</th></tr></thead>
                 <tbody>
                 {% for s in data.top_streaks %}
-                    <tr{% if data.current_streak and s.start == data.current_streak.start %} class="current-streak"{% endif %}>
+                    {% if data.current_streak and s.start == data.current_streak.start %}
+                    {% set target = data.current_streak.next_target %}
+                    <tr class="current-streak" data-tooltip="{% if target %}Ties #{{ target.rank }} ({{ target.days }} days) on {{ target.ties_on }} ({{ target.days_to_tie }} more day{{ '' if target.days_to_tie == 1 else 's' }}).&#10;Passes it on {{ target.passes_on }}.{% else %}Current streak: the longest on record 🏆{% endif %}">
+                    {% else %}
+                    <tr>
+                    {% endif %}
                         <td>{{ loop.index }}</td>
                         <td class="num">{{ s.days }}</td>
                         <td>{{ s.start }}</td>

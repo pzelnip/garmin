@@ -192,12 +192,34 @@ def _serialize_streak(streak):
     }
 
 
+def _build_next_streak_target(streaks, current_streak):
+    """When the current streak will tie and pass the one ranked above it, or
+    None if it's already the longest. Expects `streaks` sorted by rank."""
+    index = streaks.index(current_streak)
+    if index == 0:
+        return None
+
+    # Length ties rank the current streak first, so the one above is always
+    # strictly longer.
+    target = streaks[index - 1]
+    days_to_tie = target.days - current_streak.days
+    ties_on = current_streak.end + timedelta(days=days_to_tie)
+    return {
+        "rank": index,
+        "days": target.days,
+        "days_to_tie": days_to_tie,
+        "ties_on": ties_on.isoformat(),
+        "passes_on": (ties_on + timedelta(days=1)).isoformat(),
+    }
+
+
 def _build_current_streak_payload(streaks, current_streak):
     if current_streak is None:
         return None
 
     return {
         **_serialize_streak(current_streak),
+        "next_target": _build_next_streak_target(streaks, current_streak),
         "last_match": next(
             (
                 _serialize_streak(streak)

@@ -294,6 +294,23 @@ def test_only_current_streak_is_highlighted_in_top_streaks(client):
     assert len(highlighted) == 1
     cells = [td.get_text(strip=True) for td in highlighted[0].select("td")]
     assert cells == ["2", "2", current[-1].isoformat(), current[0].isoformat()]
+    ties_on = yesterday + timedelta(days=2)
+    passes_on = yesterday + timedelta(days=3)
+    assert highlighted[0]["data-tooltip"] == (
+        f"Ties #1 (4 days) on {ties_on} (2 more days).\nPasses it on {passes_on}."
+    )
+
+
+def test_longest_current_streak_tooltip_has_no_target(client):
+    with db.Session(db.ENGINE) as session:
+        add_day(session, day=date.today() - timedelta(days=1), step_count=12_000)
+        session.commit()
+
+    response = client.get("/dashboard")
+
+    soup = BeautifulSoup(response.data, "html.parser")
+    row = soup.select_one("tr.current-streak")
+    assert "longest on record" in row["data-tooltip"]
 
 
 def test_notes_are_not_rendered_unescaped(client):
