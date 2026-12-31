@@ -49,9 +49,8 @@ class Streak:
             prev_day = entry.day
         streaks = [Streak(iter(run)) for run in runs]
 
-        # On a length tie, prefer the more recent streak (later end date) so a
-        # current streak beats an equal-length older one for the last top-N slot.
-        streaks.sort(key=lambda x: (len(x.entries), x.end), reverse=True)
+        # Length ties go to the streak with more total steps, then the more recent.
+        streaks.sort(key=lambda x: (x.days, x.total_steps, x.end), reverse=True)
         return streaks
 
     def day_in_streak(self, day):
@@ -60,6 +59,10 @@ class Streak:
     @property
     def days(self) -> int:
         return len(self.entries)
+
+    @property
+    def total_steps(self) -> int:
+        return sum(entry.step_count for entry in self.entries)
 
     def __str__(self) -> str:
         return f"Streak from {self.start} to {self.end} ({self.days} days){' (current streak)' if self.is_current() else ''}"

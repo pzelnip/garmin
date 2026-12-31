@@ -8,18 +8,19 @@ from analytics import Streak, build_streaks, find_current_streak
 class StubEntry:
     """Minimal stand-in for DayStats.
 
-    The streak logic only touches `.day` and `.step_goal_met`, so this avoids
+    The streak logic only touches `.day`, `.step_goal_met` and `.step_count`, so this avoids
     constructing a full SQLModel row (and any DB) for pure-logic tests.
     """
 
-    def __init__(self, day: date, step_goal_met: bool):
+    def __init__(self, day: date, step_goal_met: bool, step_count: int = 10_000):
         self.day = day
         self.step_goal_met = step_goal_met
+        self.step_count = step_count
 
 
 def entries(*specs):
-    # specs: (day_of_january_2023, goal_met) tuples
-    return [StubEntry(date(2023, 1, d), met) for d, met in specs]
+    # specs: (day_of_january_2023, goal_met[, step_count]) tuples
+    return [StubEntry(date(2023, 1, d), *rest) for d, *rest in specs]
 
 
 def test_extract_streaks_groups_contiguous_goal_met_days():
@@ -56,6 +57,28 @@ def test_extract_streaks_sorts_by_length_descending():
     streaks = Streak.extract_streaks(given)
 
     assert [s.days for s in streaks] == [3, 1]
+
+
+def test_extract_streaks_breaks_length_ties_by_total_steps():
+    given = entries(
+        (1, True, 15_000),
+        (2, True, 15_000),
+        (3, False),
+        (4, True, 12_000),
+        (5, True, 12_000),
+    )
+
+    streaks = Streak.extract_streaks(given)
+
+    assert [s.start.day for s in streaks] == [1, 4]
+
+
+def test_extract_streaks_breaks_full_ties_by_recency():
+    given = entries((1, True), (2, False), (3, True))
+
+    streaks = Streak.extract_streaks(given)
+
+    assert [s.start.day for s in streaks] == [3, 1]
 
 
 def test_day_in_streak_bounds_are_inclusive():

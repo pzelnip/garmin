@@ -232,12 +232,12 @@
         td.num { text-align: right; font-variant-numeric: tabular-nums; }
         tr:last-child td { border-bottom: none; }
         tr.current-streak td { background: rgba(94, 234, 212, 0.08); }
-        tr.current-streak { position: relative; cursor: help; }
-        tr.current-streak:hover::after {
+        tr[data-tooltip] { position: relative; cursor: help; }
+        tr[data-tooltip]:hover::after {
             content: attr(data-tooltip);
             position: absolute;
-            top: calc(100% + 4px);
-            left: 12px;
+            top: var(--tip-y, calc(100% + 4px));
+            left: var(--tip-x, 12px);
             background: #0f1419;
             color: var(--text);
             border: 1px solid var(--grid);
@@ -245,8 +245,9 @@
             padding: 8px 10px;
             font-size: 12px;
             line-height: 1.4;
+            box-sizing: border-box;
             width: max-content;
-            max-width: 320px;
+            max-width: min(400px, calc(100vw - 16px));
             white-space: pre-line;
             pointer-events: none;
             z-index: 100;
@@ -2188,16 +2189,17 @@
     <!-- Tables -->
     <div class="tables-grid">
         <div class="chart-panel">
-            <h2 data-tooltip="The 10 longest runs of consecutive goal-met days, with start/end dates. The active streak is highlighted if it makes the list; hover it to see when it passes the next one up.">Top 10 Streaks</h2>
+            <h2 data-tooltip="The 10 longest runs of consecutive goal-met days, with start/end dates. Ties are broken by total steps in the streak. The active streak is highlighted if it makes the list. Hover a row for its total steps, plus when the active streak passes the next one up.">Top 10 Streaks</h2>
             <table>
                 <thead><tr><th>#</th><th>Days</th><th>Start</th><th>End</th></tr></thead>
                 <tbody>
                 {% for s in data.top_streaks %}
+                    {% set steps_line = "{:,} steps in {} day{} ({:,.0f} steps per day on average)".format(s.total_steps, s.days, "" if s.days == 1 else "s", s.total_steps / s.days) %}
                     {% if data.current_streak and s.start == data.current_streak.start %}
                     {% set target = data.current_streak.next_target %}
-                    <tr class="current-streak" data-tooltip="{% if target %}Ties #{{ target.rank }} ({{ target.days }} days) on {{ target.ties_on }} ({{ target.days_to_tie }} more day{{ '' if target.days_to_tie == 1 else 's' }}).&#10;Passes it on {{ target.passes_on }}.{% else %}Current streak: the longest on record 🏆{% endif %}">
+                    <tr class="current-streak" data-tooltip="{{ steps_line }}&#10;{% if target and target.days_to_tie == 0 %}Tied with #{{ target.rank }} ({{ target.days }} days), {{ "{:,}".format(target.steps_behind) }} steps behind.&#10;Passes it on {{ target.passes_on }}.{% elif target %}Ties #{{ target.rank }} ({{ target.days }} days) on {{ target.ties_on }} ({{ target.days_to_tie }} more day{{ '' if target.days_to_tie == 1 else 's' }}).&#10;Passes it on {{ target.passes_on }}.{% else %}Current streak: the longest on record 🏆{% endif %}">
                     {% else %}
-                    <tr>
+                    <tr data-tooltip="{{ steps_line }}">
                     {% endif %}
                         <td>{{ loop.index }}</td>
                         <td class="num">{{ s.days }}</td>
@@ -5831,6 +5833,24 @@
                 setDebugStatus('Server restarting — reloading…', 'ok');
                 setTimeout(() => location.reload(), 5000);
             }
+        });
+
+        // -------- Table-row tooltips follow the pointer --------
+        document.querySelectorAll('tr[data-tooltip]').forEach(row => {
+            row.addEventListener('mousemove', e => {
+                const rect = row.getBoundingClientRect();
+                const tip = getComputedStyle(row, '::after');
+                const width = parseFloat(tip.width) || 0;
+                const height = parseFloat(tip.height) || 0;
+                // Keep it on screen: slide left at the right edge, flip above
+                // the pointer at the bottom edge.
+                const maxX = document.documentElement.clientWidth - width - 8;
+                const x = Math.max(8, Math.min(e.clientX + 12, maxX));
+                const below = e.clientY + 16;
+                const y = below + height > window.innerHeight ? e.clientY - height - 8 : below;
+                row.style.setProperty('--tip-x', `${x - rect.left}px`);
+                row.style.setProperty('--tip-y', `${y - rect.top}px`);
+            });
         });
 
         // -------- Day-rollover auto-refresh --------

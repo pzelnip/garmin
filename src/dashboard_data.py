@@ -187,6 +187,7 @@ def _serialize_step_days(entries):
 def _serialize_streak(streak):
     return {
         "days": streak.days,
+        "total_steps": streak.total_steps,
         "start": streak.start.isoformat(),
         "end": streak.end.isoformat(),
     }
@@ -199,8 +200,7 @@ def _build_next_streak_target(streaks, current_streak):
     if index == 0:
         return None
 
-    # Length ties rank the current streak first, so the one above is always
-    # strictly longer.
+    # days_to_tie is 0 when already level on days but behind on total steps.
     target = streaks[index - 1]
     days_to_tie = target.days - current_streak.days
     ties_on = current_streak.end + timedelta(days=days_to_tie)
@@ -208,6 +208,7 @@ def _build_next_streak_target(streaks, current_streak):
         "rank": index,
         "days": target.days,
         "days_to_tie": days_to_tie,
+        "steps_behind": target.total_steps - current_streak.total_steps,
         "ties_on": ties_on.isoformat(),
         "passes_on": (ties_on + timedelta(days=1)).isoformat(),
     }

@@ -297,8 +297,45 @@ def test_only_current_streak_is_highlighted_in_top_streaks(client):
     ties_on = yesterday + timedelta(days=2)
     passes_on = yesterday + timedelta(days=3)
     assert highlighted[0]["data-tooltip"] == (
-        f"Ties #1 (4 days) on {ties_on} (2 more days).\nPasses it on {passes_on}."
+        f"24,000 steps in 2 days (12,000 steps per day on average)\nTies #1 (4 days) on {ties_on} (2 more days).\nPasses it on {passes_on}."
     )
+    other = soup.select_one("tr[data-tooltip]:not(.current-streak)")
+    assert other["data-tooltip"] == "48,000 steps in 4 days (12,000 steps per day on average)"
+
+
+@pytest.mark.parametrize(
+    "current_steps, expected_rank, expected_tooltip",
+    [
+        (11_000, "2", "Tied with #1 (2 days), 2,000 steps behind."),
+        (13_000, "1", "Current streak: the longest on record 🏆"),
+    ],
+)
+def test_tied_current_streak_is_ranked_by_total_steps(
+    client, current_steps, expected_rank, expected_tooltip
+):
+    yesterday = date.today() - timedelta(days=1)
+    with db.Session(db.ENGINE) as session:
+        for offset in (6, 5):
+            add_day(session, yesterday - timedelta(days=offset), step_count=12_000)
+        for offset in (1, 0):
+            add_day(
+                session, yesterday - timedelta(days=offset), step_count=current_steps
+            )
+        session.commit()
+
+    response = client.get("/dashboard")
+
+    soup = BeautifulSoup(response.data, "html.parser")
+    row = soup.select_one("tr.current-streak")
+    assert row.select_one("td").get_text(strip=True) == expected_rank
+    lines = row["data-tooltip"].split("\n")
+    assert lines[0] == (
+        f"{current_steps * 2:,} steps in 2 days "
+        f"({current_steps:,} steps per day on average)"
+    )
+    assert lines[1] == expected_tooltip
+    if expected_rank == "2":
+        assert lines[2] == f"Passes it on {date.today()}."
 
 
 def test_longest_current_streak_tooltip_has_no_target(client):
@@ -310,6 +347,9 @@ def test_longest_current_streak_tooltip_has_no_target(client):
 
     soup = BeautifulSoup(response.data, "html.parser")
     row = soup.select_one("tr.current-streak")
+    assert row["data-tooltip"].startswith(
+        "12,000 steps in 1 day (12,000 steps per day on average)\n"
+    )
     assert "longest on record" in row["data-tooltip"]
 
 
